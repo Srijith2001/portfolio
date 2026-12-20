@@ -1,0 +1,156 @@
+.map {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.map__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- geography ---- */
+.geo__river { fill: none; stroke: var(--water); stroke-width: 54; stroke-linecap: round; }
+.geo__lake { fill: var(--water); }
+.geo__water {
+  font: italic 500 20px var(--body);
+  fill: var(--water-ink);
+  letter-spacing: 0.04em;
+}
+.geo__bridge path { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; fill: none; }
+.geo__park { fill: var(--park); }
+.geo__park-label {
+  font: 600 15px var(--mono);
+  fill: var(--park-ink);
+  text-anchor: middle;
+  letter-spacing: 0.06em;
+}
+.geo__district {
+  font: 700 22px var(--display);
+  fill: var(--district);
+  letter-spacing: 0.4em;
+}
+.geo__sidings path { stroke: #c3cad3; stroke-width: 5; stroke-linecap: round; fill: none; stroke-dasharray: 2 10; }
+
+/* ---- tracks ---- */
+.track {
+  fill: none;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 0.25s ease;
+}
+.track--main { stroke: var(--career); stroke-width: 10; }
+.buffer { stroke: var(--ink); stroke-width: 6; stroke-linecap: round; }
+
+/* ---- stations ---- */
+.station { cursor: pointer; transition: opacity 0.25s ease; }
+.station__capsule {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 4;
+  transition: fill 0.25s ease;
+}
+.station--active .station__capsule { fill: var(--sun); }
+.station__name,
+.station__sub {
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 7px;
+  stroke-linejoin: round;
+}
+.station__name { font: 800 28px var(--display); fill: var(--ink); letter-spacing: -0.01em; }
+.station__sub { font: 500 15px var(--mono); fill: var(--ink-2); }
+.station:hover .station__name { fill: var(--career); }
+
+/* ---- train ---- */
+.train { cursor: pointer; }
+.car { fill: var(--career); stroke: var(--ink); stroke-width: 2.5; }
+.car__win { fill: #fff; }
+.car__lamp { fill: var(--sun); }
+.train__hit { cursor: pointer; }
+
+.bubble__inner {
+  opacity: 0;
+  transform: translateY(8px) scale(0.8);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.bubble__inner rect,
+.bubble__inner path { fill: var(--ink); }
+.bubble__inner text { font: 700 17px var(--display); fill: #fff; }
+.bubble.toot .bubble__inner { animation: toot 1.4s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+
+@keyframes toot {
+  0% { opacity: 0; transform: translateY(8px) scale(0.8); }
+  15%, 75% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-6px) scale(1); }
+}
+
+/* ---- overlays ---- */
+.announce {
+  position: absolute;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.6rem 1rem 0.7rem;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 12px;
+  min-width: 11rem;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+.announce[data-on='true'] { opacity: 1; transform: none; }
+.announce__label {
+  font: 600 0.72rem var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--sun);
+}
+.announce__name { font: 800 1.35rem var(--display); }
+
+.map__note {
+  position: absolute;
+  left: 1.5rem;
+  top: 5rem;
+  margin: 0;
+  font: 500 0.78rem var(--mono);
+  color: var(--ink-2);
+  pointer-events: none;
+}
+.map__north {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin-right: 0.4rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+@media (max-width: 959.98px) {
+  .map {
+    bottom: auto;
+    height: var(--band);
+    z-index: 2;
+    border-bottom: 3px solid var(--ink);
+  }
+  .announce { left: 0.75rem; bottom: 0.75rem; min-width: 0; padding: 0.4rem 0.75rem 0.5rem; }
+  .announce__name { font-size: 1.05rem; }
+  .map__note { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble.toot .bubble__inner { animation-duration: 0.01s; animation-iteration-count: 1; }
+}

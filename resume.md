@@ -1,12 +1,12 @@
 # **SRIJITH BHARADWAJ D**
 
-**Trichy, Tamil Nadu** | **8754113045** | **srijithbharadwajd@gmail.com** [LinkedIn](https://www.google.com/search?q=http://www.linkedin.com/in/srijith-bharadwaj-d)
+**Trichy, Tamil Nadu** | **8754113045** | **srijithbharadwajd@gmail.com** [LinkedIn](http://www.linkedin.com/in/srijith-bharadwaj-d)
 
 ---
 
 ### **SUMMARY**
 
-Software Engineer with over **3.5 years of experience** specializing in building scalable mobile and web applications. Expert in **React Native (Expo)** and **Golang**, with a proven track record of architecting retail-focused mobile platforms and migrating legacy systems to microservices within the Swiggy ecosystem.
+Software Engineer with over **4 years of experience** building scalable data platforms, mobile apps and web applications. Currently at **Databahn**, building **AI-powered log search** and **real-time anomaly detection** for security data pipelines. Previously at **Swiggy**, where I architected retail mobile platforms in **React Native** and migrated legacy systems to **Golang** microservices.
 
 ---
 
@@ -18,13 +18,16 @@ Software Engineer with over **3.5 years of experience** specializing in building
 * **Mobile/Frontend:** React Native, Expo, React.js, Redux.
 
 
-* **Backend:** Quarkus, Microservices Architecture, gRPC, REST APIs.
+* **Backend:** Microservices Architecture, Event-Driven Pipelines, Quarkus, gRPC, REST APIs.
+
+
+* **Data & Security:** LLM-Powered Search, Anomaly Detection, SIEM, SOAR, Microsoft Sentinel, Amazon Security Lake.
 
 
 * **Databases/Messaging:** Postgres, MySQL, MongoDB, Redis, Kafka.
 
 
-* **Tools/Cloud:** AWS, Git, Docker, Jira, VSCode.
+* **Tools/Cloud:** AWS (S3), Azure Blob Storage, Git, Docker, Jira.
 
 
 
@@ -32,7 +35,23 @@ Software Engineer with over **3.5 years of experience** specializing in building
 
 ### **WORK EXPERIENCE**
 
-**Swiggy** | **Software Engineer 1** *April 2024 – Present*
+**Databahn** | **Software Engineer 2** *May 2026 – Present*
+
+*Search*
+
+* **Unified Log Search Platform:** Built a log search platform from scratch that brings querying across **S3**, **Azure Blob**, **Microsoft Sentinel** and **Amazon Security Lake** into a single interface.
+* **AI Query Layer:** Built an **LLM**-driven query layer that lets users search diverse customer datasets in natural language instead of writing source-specific queries.
+* **Schema Inference & Secret Validation:** Developed schema inference and secret validation so heterogeneous data sources are mapped automatically and connected securely.
+* **Event-Driven Pipelines:** Engineered scalable, event-driven **Apache Kafka** pipelines that process high-throughput streams and enrich metadata catalogs in real time.
+
+*QuickSignals*
+
+* **Pre-SIEM Anomaly Detection:** Developed a mechanism that detects anomalies in data flowing through the pipeline before it reaches the **SIEM**, so issues surface earlier.
+* **SOAR Dispatcher:** Engineered a scalable **SOAR** dispatcher that responds to detected anomalies by triggering alerts, launching workflows or opening cases.
+
+
+
+**Swiggy** | **Software Engineer 1** *April 2024 – April 2026*
 
 * **Tezz (Retailer App):** Played a pivotal role in developing **Tezz** from scratch, a mobile application dedicated to retailers. Laid the architectural foundation in **React Native**, establishing the project structure, navigation patterns, and core component library.
 
