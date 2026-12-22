@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { lineById, type LineId, type Stop } from '../../journey';
+import { ArrowDown } from 'lucide-react';
+import { STOPS, goToStop, lineById, type LineId, type Stop } from '../../journey';
 
 export const LineChip = ({ id }: { id: LineId }) => {
   const l = lineById[id];
@@ -16,16 +17,28 @@ type BoardProps = {
   title?: string;
   meta: ReactNode;
   badge?: ReactNode;
+  /** Small pill beside the station code, e.g. how long I was there. */
+  tag?: ReactNode;
   children: ReactNode;
   foot?: ReactNode;
 };
 
 /** A station board: dark sign on top, white panel below. */
-const Board = ({ stop, title, meta, badge, children, foot }: BoardProps) => (
+/** The sign's top rule is striped in the colours of the lines that call at this stop. */
+const stripe = (stop: Stop) => {
+  const colors = ['#e5392b', ...(stop.calls ?? []).map((id) => lineById[id].color)];
+  const w = 100 / colors.length;
+  return `linear-gradient(90deg, ${colors.map((c, i) => `${c} ${i * w}% ${(i + 1) * w}%`).join(', ')})`;
+};
+
+const Board = ({ stop, title, meta, badge, tag, children, foot }: BoardProps) => (
   <article className="board">
-    <header className="board__head">
+    <header className="board__head" style={{ ['--stripe' as string]: stripe(stop) }}>
       <div className="board__row">
-        <span className="board__code">{stop.code}</span>
+        <span className="board__codes">
+          <span className="board__code">{stop.code}</span>
+          {tag}
+        </span>
         {badge}
       </div>
       <h2 className="board__title" id={`${stop.id}-title`}>{title ?? stop.name}</h2>
@@ -41,7 +54,25 @@ const Board = ({ stop, title, meta, badge, children, foot }: BoardProps) => (
     </header>
     <div className="board__body">{children}</div>
     {foot && <footer className="board__foot">{foot}</footer>}
+    <NextStop stop={stop} />
   </article>
 );
+
+/** The bar at the foot of every board: ride on to the next station. */
+const NextStop = ({ stop }: { stop: Stop }) => {
+  const next = STOPS[STOPS.findIndex((s) => s.id === stop.id) + 1];
+  if (!next) return null;
+  return (
+    <button type="button" className="board__next" onClick={() => goToStop(next.id)}>
+      <span className="board__next-label">Next stop</span>
+      <span className="board__next-name">
+        {next.name} <small>{next.sub}</small>
+      </span>
+      <span className="board__next-go" aria-hidden="true">
+        <ArrowDown size={18} strokeWidth={2.5} />
+      </span>
+    </button>
+  );
+};
 
 export default Board;

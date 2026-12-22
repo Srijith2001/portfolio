@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowDown, ArrowUpRight, Check, Copy, Download } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Check, ChevronDown, Copy, Download } from 'lucide-react';
 import { resumeData } from '../../resumeData';
 import resumePdf from '../../assets/pdfs/resume.pdf';
-import { LINES, STOPS, goToStop, journey, useJourney, type Stop } from '../../journey';
+import { LINES, STOPS, goToStop, journey, tenure, useJourney, type Stop } from '../../journey';
 import { settle } from '../../motion';
 import Board from './Board';
 import './Stops.css';
@@ -11,6 +11,10 @@ import './Stops.css';
 const info = resumeData.personalInfo;
 const years = info.yearsOfExperience;
 const PDF_NAME = 'Srijith-Bharadwaj-D-Resume.pdf';
+
+/** Pick out numbers like "40%" so results read at a glance. */
+const emph = (text: string) =>
+  text.split(/(\d+(?:\.\d+)?%)/).map((part, i) => (i % 2 ? <b key={i} className="metric">{part}</b> : part));
 
 const Section = ({ stop, children }: { stop: Stop; children: React.ReactNode }) => (
   <section id={`stop-${stop.id}`} className={`stop stop--${stop.kind}`} aria-labelledby={`${stop.id}-title`}>
@@ -71,7 +75,7 @@ const Campus = ({ stop }: { stop: Stop }) => {
   const edu = resumeData.education;
   return (
     <Section stop={stop}>
-      <Board stop={stop} meta="Thanjavur · July 2018 – May 2022">
+      <Board stop={stop} meta="Thanjavur · July 2018 – May 2022" tag={<span className="board__tag">4 yrs</span>}>
         <p className="lead">
           I like building things from the ground up. For more than {years} years I’ve worked across
           the whole stack, from the first screen of a React Native app to Go services and Kafka
@@ -89,21 +93,31 @@ const Campus = ({ stop }: { stop: Stop }) => {
 };
 
 /* ---------- 2–5 · jobs ---------- */
+/** A board shows this many wins at first, so it fits a screen; the rest open on request. */
+const FIRST_WINS = 3;
+
 const Job = ({ stop }: { stop: Stop }) => {
+  const [open, setOpen] = useState(false);
   const job = resumeData.experience[stop.job!];
+  const hidden = Math.max(0, job.achievements.length - FIRST_WINS);
   const current = job.period.includes('Present');
+  // "Lynk Logistics (acquired by Swiggy)": keep the sign short, move the aside into the meta line
+  const [, company, aside] = /^(.*?)\s*(?:\((.*)\))?$/.exec(job.company)!;
+  const note = aside && aside[0].toUpperCase() + aside.slice(1);
   const teams = new Map<string, typeof job.achievements>();
-  for (const a of job.achievements) {
-    const key = 'team' in a && a.team ? a.team : '';
+  const shown: typeof job.achievements = open ? job.achievements : job.achievements.slice(0, FIRST_WINS);
+  for (const a of shown) {
+    const key = 'team' in a && a.team ? String(a.team) : '';
     teams.set(key, [...(teams.get(key) ?? []), a]);
   }
   return (
     <Section stop={stop}>
       <Board
         stop={stop}
-        title={job.company}
-        meta={<><strong>{job.role}</strong> · {job.period}</>}
+        title={company}
+        meta={<><strong>{job.role}</strong> · {job.period}{note && <> · {note}</>}</>}
         badge={current ? <span className="badge"><span className="badge__dot" />You are here</span> : undefined}
+        tag={<span className="board__tag">{tenure(job.period)}</span>}
         foot={<><span className="foot__label">Stack</span> {job.techStack.join(' · ')}</>}
       >
         {[...teams].map(([team, items]) => (
@@ -113,12 +127,23 @@ const Job = ({ stop }: { stop: Stop }) => {
               {items.map((a) => (
                 <li key={a.title}>
                   <strong>{a.title}</strong>
-                  <span>{a.description}</span>
+                  <span>{emph(a.description)}</span>
                 </li>
               ))}
             </ul>
           </div>
         ))}
+        {hidden > 0 && (
+          <button
+            type="button"
+            className={`more${open ? ' more--open' : ''}`}
+            aria-expanded={open}
+            onClick={() => setOpen((o) => !o)}
+          >
+            {open ? 'Show less' : `Show ${hidden} more`}
+            <ChevronDown size={16} strokeWidth={2.5} aria-hidden="true" />
+          </button>
+        )}
       </Board>
     </Section>
   );

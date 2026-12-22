@@ -152,6 +152,124 @@ export function linesAt(i: number): Line[] {
   return LINES.filter((l) => l.from <= i && i <= YARD);
 }
 
+/*
+ * Ghost network: other lines on the map that the career line crosses. They make the map read like a
+ * real network and carry slow grey trains; they mean nothing beyond that, so they carry no names.
+ */
+export const GHOSTS: Pt[][] = [
+  [[-60, -1100], [-60, -220], [100, -60], [100, 240], [-60, 400], [-60, 1300]],
+  [[300, 1500], [300, 900], [560, 640], [1000, 640], [1000, 200], [1200, 0], [1200, -700]],
+  [[1500, 1500], [1500, 1180], [1700, 980], [2080, 980], [2300, 760], [2300, 600], [2620, 600], [2900, 320], [3700, 320]],
+  [[1900, -700], [1900, -60], [2440, -60], [2620, 120], [3700, 120]],
+];
+export const ghostPath = (i: number) => roundedPath(GHOSTS[i], 70);
+
+/* ---------- time spent at each stop ---------- */
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+const monthIndex = (s: string) => {
+  const t = s.trim().toLowerCase();
+  if (t.startsWith('present')) {
+    const d = new Date();
+    return d.getFullYear() * 12 + d.getMonth();
+  }
+  const [m, y] = t.split(/\s+/);
+  return Number(y) * 12 + MONTHS.indexOf(m.slice(0, 3));
+};
+
+/** "July 2022 – March 2024" → "1 yr 9 mo" (both months counted, as a CV reads). */
+export function tenure(period: string): string {
+  const [a, b] = period.split(/\s*[–-]\s*/);
+  const n = monthIndex(b) - monthIndex(a) + 1;
+  const y = Math.floor(n / 12);
+  const m = n % 12;
+  const parts = [y ? `${y} yr${y > 1 ? 's' : ''}` : '', m ? `${m} mo` : ''].filter(Boolean);
+  return parts.join(' ') || '1 mo';
+}
+
+/* ---------- following the page: which board is centred, and the train's run to it ---------- */
+
+export const DESKTOP = 960;
+
+/**
+ * The stop is whichever board sits nearest the middle of what you can read (below the map band on
+ * phones). `band` is the height of the map band at the top of the screen, 0 on desktop.
+ */
+export function stopTracker(band: () => number) {
+  let mids: number[] = [];
+  let pageH = 0;
+  const measure = () => {
+    pageH = document.documentElement.scrollHeight;
+    mids = STOPS.map((s) => document.getElementById(`stop-${s.id}`))
+      .filter((el): el is HTMLElement => !!el)
+      .map((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top + window.scrollY + r.height / 2;
+      });
+  };
+  measure();
+  const ro = new ResizeObserver(measure);
+  const main = document.getElementById('main');
+  if (main) ro.observe(main);
+  window.addEventListener('resize', measure);
+  return {
+    target() {
+      const vh = window.innerHeight;
+      const wide = window.innerWidth >= DESKTOP;
+      const b = wide ? 0 : band();
+      const line = window.scrollY + (wide ? vh / 2 : b + (vh - b) * 0.4);
+      if (window.scrollY + vh >= document.documentElement.scrollHeight - 4) return mids.length - 1;
+      let best = 0;
+      mids.forEach((m, k) => { if (Math.abs(m - line) < Math.abs(mids[best] - line)) best = k; });
+      return best;
+    },
+    /**
+     * Where the page is between stops, as a fractional stop index (2.5 = halfway from the third
+     * board to the fourth). For drawing that follows the scroll exactly.
+     */
+    position() {
+      if (!mids.length) return 0;
+      const vh = window.innerHeight;
+      const line = window.scrollY + vh / 2;
+      // page height is cached: reading it every frame can force a layout mid-scroll
+      if (window.scrollY + vh >= pageH - 4) return mids.length - 1;
+      if (line <= mids[0]) return 0;
+      for (let k = 0; k < mids.length - 1; k++) {
+        if (line <= mids[k + 1]) return k + (line - mids[k]) / (mids[k + 1] - mids[k] || 1);
+      }
+      return mids.length - 1;
+    },
+    dispose() {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    },
+  };
+}
+
+/**
+ * The train drives itself between stops on its own clock: ease out of the platform, ease into the
+ * next. Re-targeting mid-run starts from wherever it is. `u` is how far through the current run.
+ */
+export function trainRun(start: number) {
+  const run = { from: start, to: start, at: 0, dur: 1, progress: start, u: 1 };
+  return {
+    state: run,
+    update(now: number, target: number, instant: boolean) {
+      if (target !== run.to) {
+        run.from = run.progress;
+        run.to = target;
+        run.at = now;
+        run.dur = 900 + 450 * Math.sqrt(Math.abs(target - run.progress));
+      }
+      run.u = instant ? 1 : Math.min(1, (now - run.at) / run.dur);
+      const e = run.u < 0.5 ? 4 * run.u ** 3 : 1 - (-2 * run.u + 2) ** 3 / 2;
+      run.progress = run.from + (run.to - run.from) * e;
+      return run;
+    },
+  };
+}
+
 /* ---------- tiny shared store: which stop we're at, which line is highlighted ---------- */
 
 type State = { active: number; focus: LineId | null };

@@ -13,6 +13,12 @@
   --park: #d3edd3;
   --park-ink: #3d7d45;
   --district: #c5ccd5;
+  --pencil: #9aa5b3;
+  --pencil-fill: #e4e9ee;
+  --ghost: #d6dce3;
+  --ghost-ink: #a5afbb;
+  --fill: #121722; /* dark surfaces: board heads, ink buttons, the announce board */
+  --glass: rgba(255, 255, 255, 0.86);
 
   --display: 'Bricolage Grotesque', system-ui, sans-serif;
   --body: 'Overpass', system-ui, sans-serif;
@@ -31,9 +37,34 @@
   text-rendering: optimizeLegibility;
 }
 
+/* night: the same line after dark. Ink turns to chalk, cards to deep navy. */
+:root[data-theme='dark'] {
+  --paper: #0c111b;
+  --grid: #151c29;
+  --grid-major: #1c2535;
+  --ink: #e6ebf2;
+  --ink-2: #a2adbd;
+  --line: #2a3344;
+  --card: #161d2a;
+  --fill: #24304a;
+  --glass: rgba(22, 29, 42, 0.86);
+  --water: #1d3550;
+  --water-ink: #7fb6dc;
+  --park: #17301f;
+  --park-ink: #79b884;
+  --district: #3a4558;
+  --pencil: #56637a;
+  --pencil-fill: #1b2333;
+  --ghost: #262f40;
+  --ghost-ink: #4c586d;
+  color-scheme: dark;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+/* a gentle snap settles each board in view; it never fights a short scroll */
+html { scroll-behavior: smooth; scroll-snap-type: y proximity; }
+@media (max-width: 959.98px) { html { scroll-padding-top: calc(var(--band) - 0.5rem); } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body { margin: 0; min-width: 320px; font-size: 1rem; line-height: 1.6; }
@@ -57,7 +88,7 @@ button { font: inherit; color: inherit; }
   left: 1rem; top: -4rem;
   z-index: 100;
   padding: 0.6rem 1rem;
-  background: var(--ink); color: #fff;
+  background: var(--fill); color: #fff;
   border-radius: 10px;
   text-decoration: none;
 }
@@ -72,7 +103,7 @@ button { font: inherit; color: inherit; }
   padding: 0 1.1rem;
   border: 2px solid var(--ink);
   border-radius: 999px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font: 700 0.95rem var(--body);
   text-decoration: none;
@@ -83,7 +114,7 @@ button { font: inherit; color: inherit; }
 }
 .btn:hover { background: var(--sun); }
 .btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
-.btn--ink { background: var(--ink); color: #fff; }
+.btn--ink { background: var(--fill); color: #fff; }
 .btn--ink:hover { background: var(--career); }
 .btn--small { min-height: 2.5rem; padding: 0 0.9rem; font-size: 0.875rem; }
 
@@ -106,4 +137,8 @@ main {
 
 @media (prefers-contrast: more) {
   :root { --ink-2: #252c38; --grid: #d0d7df; }
+  :root[data-theme='dark'] { --ink-2: #c9d1dc; }
 }
+
+/* the theme change itself: colours ease over, nothing moves */
+html.theme-fade, html.theme-fade * { transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, fill 0.4s ease, stroke 0.4s ease !important; }

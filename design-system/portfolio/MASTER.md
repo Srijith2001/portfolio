@@ -23,6 +23,10 @@ Rules:
 ## Components
 - Map (`components/Map`): fixed SVG; camera follows the train, zooms out slightly while moving.
   Desktop: full screen behind a right-hand column. Below 960px: a top band (`--band`, 44svh).
+  Map extras: grey ghost network (`GHOSTS`) with slow grey trains, pencil landmarks per stop (Rockfort,
+  Brihadeeswara, freight yard, skyline, kirana market, server farm), tenure pills on the track leaving each
+  stop (`tenure()`), a pulsing ring on the active station, a dashed "Your team?" extension, and paper grain.
+  Legend (≥1200px, top-left) greys out lines not yet joined and counts "N of 6 lines open".
 - Board (`components/Stops/Board.tsx`): station sign (dark head, red top rule, code, line chips) + white body.
 - Ticket: hero. Masked notches, red stub with barcode, slight tilt that straightens on hover.
 - Header: logo pill, line-strip nav (dots per stop, red when passed), résumé button.
