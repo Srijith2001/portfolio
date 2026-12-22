@@ -64,7 +64,9 @@
 
 /* a gentle snap settles each board in view; it never fights a short scroll */
 html { scroll-behavior: smooth; scroll-snap-type: y proximity; }
-@media (max-width: 959.98px) { html { scroll-padding-top: calc(var(--band) - 0.5rem); } }
+@media (max-width: 959.98px) {
+  :root { --band: calc(var(--header) + 6rem); } /* header plus the line strip; boards set scroll-margin */
+}
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body { margin: 0; min-width: 320px; font-size: 1rem; line-height: 1.6; }

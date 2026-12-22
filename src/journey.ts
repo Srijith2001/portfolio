@@ -198,30 +198,40 @@ export const DESKTOP = 960;
  */
 export function stopTracker(band: () => number) {
   let mids: number[] = [];
+  let tops: number[] = [];
   let pageH = 0;
   const measure = () => {
     pageH = document.documentElement.scrollHeight;
-    mids = STOPS.map((s) => document.getElementById(`stop-${s.id}`))
+    const rects = STOPS.map((s) => document.getElementById(`stop-${s.id}`))
       .filter((el): el is HTMLElement => !!el)
-      .map((el) => {
-        const r = el.getBoundingClientRect();
-        return r.top + window.scrollY + r.height / 2;
-      });
+      .map((el) => el.getBoundingClientRect());
+    tops = rects.map((r) => r.top + window.scrollY);
+    mids = rects.map((r) => r.top + window.scrollY + r.height / 2);
   };
   measure();
   const ro = new ResizeObserver(measure);
   const main = document.getElementById('main');
   if (main) ro.observe(main);
   window.addEventListener('resize', measure);
+  /**
+   * Desktop reads from mid-screen against the middle of each board. Phones read the board you are
+   * in: its top has passed just under the line strip.
+   */
+  const frame = () => {
+    const wide = window.innerWidth >= DESKTOP;
+    return wide
+      ? { at: mids, line: window.scrollY + window.innerHeight / 2, wide }
+      : { at: tops, line: window.scrollY + band() + 32, wide };
+  };
+  const atEnd = () => window.scrollY + window.innerHeight >= pageH - 4; // cached: no layout per frame
   return {
     target() {
-      const vh = window.innerHeight;
-      const wide = window.innerWidth >= DESKTOP;
-      const b = wide ? 0 : band();
-      const line = window.scrollY + (wide ? vh / 2 : b + (vh - b) * 0.4);
-      if (window.scrollY + vh >= document.documentElement.scrollHeight - 4) return mids.length - 1;
+      const { at, line, wide } = frame();
+      if (!at.length) return 0;
+      if (atEnd()) return at.length - 1;
       let best = 0;
-      mids.forEach((m, k) => { if (Math.abs(m - line) < Math.abs(mids[best] - line)) best = k; });
+      if (wide) at.forEach((m, k) => { if (Math.abs(m - line) < Math.abs(at[best] - line)) best = k; });
+      else at.forEach((t, k) => { if (t <= line) best = k; });
       return best;
     },
     /**
@@ -229,16 +239,14 @@ export function stopTracker(band: () => number) {
      * board to the fourth). For drawing that follows the scroll exactly.
      */
     position() {
-      if (!mids.length) return 0;
-      const vh = window.innerHeight;
-      const line = window.scrollY + vh / 2;
-      // page height is cached: reading it every frame can force a layout mid-scroll
-      if (window.scrollY + vh >= pageH - 4) return mids.length - 1;
-      if (line <= mids[0]) return 0;
-      for (let k = 0; k < mids.length - 1; k++) {
-        if (line <= mids[k + 1]) return k + (line - mids[k]) / (mids[k + 1] - mids[k] || 1);
+      const { at, line } = frame();
+      if (!at.length) return 0;
+      if (atEnd()) return at.length - 1;
+      if (line <= at[0]) return 0;
+      for (let k = 0; k < at.length - 1; k++) {
+        if (line <= at[k + 1]) return k + (line - at[k]) / (at[k + 1] - at[k] || 1);
       }
-      return mids.length - 1;
+      return at.length - 1;
     },
     dispose() {
       ro.disconnect();
@@ -297,6 +305,7 @@ export const useJourney = () => useSyncExternalStore(journey.subscribe, journey.
 export function goToStop(id: string) {
   const el = document.getElementById(`stop-${id}`);
   if (!el) return;
+  delete document.documentElement.dataset.sheet; // on phones, leave the map sheet for the board
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 }

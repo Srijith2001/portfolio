@@ -252,7 +252,8 @@ const TransitMap = () => {
     const ghostLen = ghostPaths.current.map((g) => g?.getTotalLength() ?? 0);
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const tracker = stopTracker(() => svgRef.current?.clientHeight ?? 0);
+    // on phones the boards start below the line strip
+    const tracker = stopTracker(() => document.querySelector('.pline')?.getBoundingClientRect().bottom ?? 0);
     const run = trainRun(tracker.target());
     const cam = { x: 0, y: 0, ready: false };
     let lastAnnounce = -1;
@@ -354,7 +355,7 @@ const TransitMap = () => {
   };
 
   return (
-    <div className="map" aria-hidden="true">
+    <div className="map" id="network-map" aria-hidden="true">
       <svg ref={svgRef} className="map__svg">
         <g ref={worldRef}>
           <Drawing focus={focus} active={active} />

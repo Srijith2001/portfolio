@@ -210,12 +210,15 @@
 }
 
 @media (max-width: 959.98px) {
+  /* on phones the map is a sheet, opened from the line strip */
   .map {
-    bottom: auto;
-    height: var(--band);
-    z-index: 2;
-    border-bottom: 3px solid var(--ink);
+    z-index: 40;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(2rem);
+    transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.3s;
   }
+  html[data-sheet='map'] .map { visibility: visible; opacity: 1; transform: none; }
   .announce { left: 0.75rem; bottom: 0.75rem; min-width: 0; padding: 0.4rem 0.75rem 0.5rem; }
   .announce__name { font-size: 1.05rem; }
   .legend { display: none; }

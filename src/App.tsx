@@ -1,6 +1,7 @@
 import { MotionConfig } from 'framer-motion';
 import Header from './components/Header';
 import TransitMap from './components/Map';
+import PhoneLine from './components/PhoneLine';
 import Stops from './components/Stops';
 
 function App() {
@@ -10,6 +11,7 @@ function App() {
       <a className="skip-link" href="#main">Skip to content</a>
       <TransitMap />
       <Header />
+      <PhoneLine />
       <main id="main">
         <Stops />
       </main>

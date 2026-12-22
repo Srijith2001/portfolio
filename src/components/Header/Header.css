@@ -115,9 +115,9 @@
 }
 
 @media (max-width: 959.98px) {
-  .hdr__nav { padding: 0.3rem 0.8rem; }
-  .strip { display: none; }
-  .strip__now { min-width: 0; }
+  /* the line strip below the header says where the train is */
+  .hdr { background: var(--paper); }
+  .hdr__nav { display: none; }
 }
 @media (max-width: 480px) {
   .hdr__name { display: none; }
