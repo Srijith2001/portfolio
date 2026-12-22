@@ -87,17 +87,16 @@ export function buildViaduct(root: THREE.Object3D) {
     }
     if (i % 2 === 0) b.put(U.box, M.roof, p.x, DECK + 0.04, p.z, 0.5, 0.08, 2.4, ry);
 
-    // skill lines: a stripe each on the parapets, from where they joined until the Yard
+    // skill lines: a band each under the deck, from the station where it joined to the Yard, so the
+    // viaduct grows deeper with every line picked up (they join in order, so the stack has no gaps)
     let k = 0;
     for (const line of LINES) {
-      if (u < STOP_U[line.from] - 26 / LEN || u > yardU) { k++; continue; }
-      const y = DECK + 0.82 - k * 0.13;
-      for (const side of [-1, 1]) {
-        const o = side * 3.02;
-        b.put(U.box, LINE_MATS[line.id], p.x + nx * o, y, p.z + nz * o, L, 0.1, 0.05, ry);
-      }
+      if (u < STOP_U[line.from] - 30 / LEN || u > yardU) continue;
+      const y = DECK - 1.8 - 0.32 - k * 0.66;
+      b.put(U.box, LINE_MATS[line.id], p.x, y, p.z, L, 0.56, 6.1, ry);
       k++;
     }
+    if (k) b.put(U.box, M.concrete, p.x, DECK - 1.8 - (k * 0.66) / 2, p.z, L, k * 0.66, 5.7, ry); // the beam behind them
   }
   // lamp posts on the parapet, alternating sides
   const lampN = Math.floor(LEN / 30);
